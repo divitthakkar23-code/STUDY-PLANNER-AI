@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Smart Study Planner AI</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(to right, #0f2027, #203a43, #2c5364);
+      color: #f1f1f1;
+      transition: background 0.5s, color 0.5s;
+    }
+
+    h1 {
+      text-align: center;
+      padding: 15px;
+      background: rgba(0,0,0,0.5);
+      margin: 0;
+      color: #00ff7f;
+      letter-spacing: 1px;
+    }
+
+    h2 { margin-bottom: 10px; }
+
+    .container {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 20px;
+      padding: 20px;
+    }
+
+    .card {
+      background: rgba(255,255,255,0.15);
+      padding: 20px;
+      border-radius: 14px;
+      box-shadow: 0 6px 15px rgba(0,0,0,0.4);
+    }
+
+    input, select, button {
+      padding: 10px;
+      margin: 8px 0;
+      border-radius: 6px;
+      border: none;
+      width: 95%;
+    }
+
+    button {
+      cursor: pointer;
+      font-weight: bold;
+      background: #00ff7f;
+      color: #111;
+      transition: all 0.3s;
+    }
+
+    button:hover {
+      transform: scale(1.05);
+      background: #00cc66;
+    }
+
+    #points {
+      text-align: center;
+      font-size: 18px;
+      font-weight: bold;
+      margin: 10px 0;
+      color: gold;
+    }
+
+    ul { margin-top: 10px; }
+
+    /* Theme variations */
+    .theme-light { background: #f4f4f4; color: #222; }
+    .theme-dark { background: #111; color: #f4f4f4; }
+    .theme-neon { background: #000; color: #39ff14; }
+    .theme-ocean { background: linear-gradient(to right, #0077b6, #0096c7, #00b4d8); color: #f1faff; }
+    .theme-forest { background: linear-gradient(to right, #014421, #228b22); color: #d9fdd3; }
+    .theme-sunset { background: linear-gradient(to right, #ff7e5f, #feb47b); color: #222; }
+  </style>
+</head>
+<body>
+  <h1>📘 Smart Study Planner AI</h1>
+  <div id="points">Your Points: <span id="pointsValue">0</span> ⭐</div>
+
+  <div class="container">
+    <!-- Input Section (Subjects + Exam Info) -->
+    <div class="card">
+      <h2>📖 Enter Your Study Info</h2>
+      <label>Subject Name</label>
+      <input type="text" id="subjectName" placeholder="e.g., Mathematics">
+
+      <label>Total Chapters</label>
+      <input type="number" id="totalChapters" placeholder="e.g., 12">
+
+      <label>Chapters Completed</label>
+      <input type="number" id="chaptersCompleted" placeholder="e.g., 3">
+      <hr>
+      <label>Days until exam</label>
+      <input type="number" id="daysLeft" value="14">
+
+      <label>Grade / Standard</label>
+      <select id="grade">
+        <option>Grade 9-10 (Middle)</option>
+        <option>Grade 11-12 (Senior)</option>
+        <option>College / University</option>
+      </select>
+
+      <button onclick="generatePlan()">Generate Timetable</button>
+      <button onclick="clearAll()" style="background:#ff4d4d;color:white;">Clear All</button>
+    </div>
+
+    <!-- Timetable -->
+    <div class="card">
+      <h2>📅 Timetable</h2>
+      <div id="timetable">No plan yet. Fill details and click Generate.</div>
+    </div>
+  </div>
+
+  <!-- Theme Shop -->
+  <div class="card" style="margin:20px;">
+    <h2>🎨 Theme Shop</h2>
+    <button onclick="setTheme('light')">🌞 Light</button>
+    <button onclick="setTheme('dark')">🌙 Dark</button>
+    <button onclick="setTheme('neon')">💚 Neon</button>
+    <button onclick="setTheme('ocean')">🌊 Ocean</button>
+    <button onclick="setTheme('forest')">🌲 Forest</button>
+    <button onclick="setTheme('sunset')">🌅 Sunset</button><br><br>
+    <a href="#" onclick="resetData()" style="color:red;">Reset saved data</a>
+  </div>
+
+  <script>
+    let points = 0;
+    let lastDoneDate = "";
+
+    function generatePlan() {
+      let name = document.getElementById("subjectName").value;
+      let total = parseInt(document.getElementById("totalChapters").value);
+      let completed = parseInt(document.getElementById("chaptersCompleted").value) || 0;
+      let days = parseInt(document.getElementById("daysLeft").value);
+      let grade = document.getElementById("grade").value;
+
+      if (!name || isNaN(total) || isNaN(days)) {
+        alert("⚠️ Please fill all details correctly!");
+        return;
+      }
+      if (completed > total) {
+        alert("⚠️ Chapters completed cannot be more than total chapters!");
+        return;
+      }
+
+      let remaining = total - completed;
+      let perDay = Math.ceil(remaining / days); // chapters per day
+      let chapterCounter = completed + 1;
+
+      // Generate day-wise timetable
+      let plan = `<b>📅 Timetable for ${days} days (${grade}) - Subject: ${name}</b><br><ul>`;
+      for (let i = 1; i <= days; i++) {
+        plan += `<li><b>Day ${i}:</b> `;
+        let dayChapters = [];
+        for (let j = 0; j < perDay && chapterCounter <= total; j++) {
+          dayChapters.push(`Chapter ${chapterCounter}`);
+          chapterCounter++;
+        }
+
+        // Add study method based on subject
+        let method = "";
+        if (/math/i.test(name)) {
+          method = " | Practice formulas, solve important sums, attempt mini mock test";
+        } else if (/science/i.test(name)) {
+          method = " | Read theory, make key notes, solve MCQs";
+        } else if (/english/i.test(name)) {
+          method = " | Revise chapters, practice writing & grammar exercises";
+        } else {
+          method = " | Study this chapter thoroughly";
+        }
+
+        // Estimate study hours and breaks
+        let hours = dayChapters.length * 1.5; // 1.5 hrs per chapter
+        let breaks = dayChapters.length * 15; // 15 min break per chapter
+
+        plan += dayChapters.join(", ") + method + ` | Study Time: ${hours} hrs + Breaks: ${breaks} min</li>`;
+      }
+      plan += "</ul>";
+
+      let today = new Date().toDateString();
+      if (lastDoneDate !== today) {
+        plan += `<button id="doneBtn" onclick="markAsDone()">✅ Mark Today as Done (+10⭐)</button>`;
+      } else {
+        plan += `<p style="color:lime;">✅ You already marked today as done!</p>`;
+      }
+
+      document.getElementById("timetable").innerHTML = plan;
+      document.getElementById("timetable").style.color = "#00ff7f"; // visible text
+    }
+
+    function markAsDone() {
+      points += 10;
+      lastDoneDate = new Date().toDateString();
+      document.getElementById("pointsValue").innerText = points;
+      document.getElementById("doneBtn").remove();
+      document.getElementById("timetable").innerHTML += `<p style="color:lime;">✅ You already marked today as done!</p>`;
+    }
+
+    function clearAll() {
+      document.getElementById("timetable").innerHTML = "No plan yet. Fill details and click Generate.";
+      points = 0;
+      document.getElementById("pointsValue").innerText = points;
+      lastDoneDate = "";
+    }
+
+    function setTheme(theme) {
+      document.body.className = "theme-" + theme;
+    }
+
+    function resetData() {
+      points = 0;
+      lastDoneDate = "";
+      document.body.className = "";
+      document.getElementById("pointsValue").innerText = points;
+      document.getElementById("timetable").innerHTML = "No plan yet. Fill details and click Generate.";
+      alert("Data reset!");
+    }
+  </script>
+</body>
+</html>
+
+
+
